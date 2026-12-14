@@ -19,7 +19,7 @@ function Set-GeneratedFile {
     [IO.File]::WriteAllBytes($Path, $Bytes)
 }
 
-$skills = 'grill-me', 'to-spec', 'to-tickets', 'tdd', 'implement', 'code-review'
+$skills = 'grill-me', 'to-spec', 'to-tickets', 'tdd', 'ponytail', 'implement', 'code-review'
 foreach ($skill in $skills) {
     $source = Join-Path $root ".agents/skills/$skill"
     $destination = Join-Path $root ".claude/skills/$skill"

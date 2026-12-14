@@ -59,4 +59,6 @@ Iterate until the user approves the breakdown.
 
 Save one tickets.md next to the feature spec. Use a numbered heading for each ticket, then include what it delivers, explicit blocker IDs, status, and acceptance criteria. Propose AFK or HITL for each ticket and explain the choice. Confirm those labels with the user along with the breakdown before marking the queue approved.
 
+For a slice that changes behavior, carry the agreed public test interface and the behavior to verify from the spec into the ticket. If the interface is undecided, settle it during review of the breakdown before marking the ticket ready for AFK work.
+
 Set tickets with no unfinished blockers to Ready and others to Blocked. Human-in-the-loop work waits for the user. An AFK ticket becomes eligible only after its classification is approved and every blocker is Done.

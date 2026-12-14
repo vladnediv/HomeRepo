@@ -169,6 +169,54 @@ test('a project with only HITL, unapproved and blocked work launches no agent', 
   assert.match(ready.stderr, /Supply the project check/);
 });
 
+test('an AFK ticket gets Ponytail instructions for the failing test and the passing change', () => {
+  const { project, queue, status } = reviewedSlice();
+  writeFileSync(join(project, 'spec.md'), 'Expose a visible slice marker.\n');
+  status('Ready', false);
+
+  const fakeCodex = join(project, 'fake-codex.cjs');
+  writeFileSync(fakeCodex, `
+    const assert = require('node:assert/strict');
+    const { readFileSync, writeFileSync } = require('node:fs');
+    const sandbox = process.argv[2];
+    const prompt = readFileSync(0, 'utf8');
+    assert.match(prompt, /Expose a visible slice marker/);
+    if (sandbox === 'workspace-write') {
+      assert.match(prompt, /Ponytail[\\s\\S]*test[\\s\\S]*fails[\\s\\S]*change[\\s\\S]*passes/);
+      writeFileSync('marker.txt', 'ready\\n');
+      writeFileSync(process.argv[3], 'Implemented the marker.');
+    } else {
+      assert.equal(sandbox, 'read-only');
+      assert.doesNotMatch(prompt, /# Ponytail/);
+      assert.equal(readFileSync('marker.txt', 'utf8'), 'ready\\n');
+      writeFileSync(process.argv[3], 'PASS\\nThe marker is present.');
+    }
+  `);
+
+  const preload = join(project, 'replace-codex.cjs');
+  writeFileSync(preload, `
+    const childProcess = require('node:child_process');
+    const { execFile, spawnSync } = childProcess;
+    childProcess.spawnSync = (command, args, options) => command === 'codex'
+      ? { status: 0, stdout: 'Logged in using ChatGPT', stderr: '' }
+      : spawnSync(command, args, options);
+    childProcess.execFile = (command, args, ...rest) => {
+      if (command !== 'codex') return execFile(command, args, ...rest);
+      const sandbox = args[args.indexOf('--sandbox') + 1];
+      const output = args[args.indexOf('-o') + 1];
+      return execFile(process.execPath, [${JSON.stringify(fakeCodex)}, sandbox, output], ...rest);
+    };
+    require('node:module').syncBuiltinESMExports();
+  `);
+
+  const result = spawnSync(process.execPath, ['--require', preload, runner, '--check', process.execPath, '--version'], {
+    cwd: project, encoding: 'utf8',
+  });
+  const report = result.stdout.match(/^Report: (.+)$/m)?.[1].trim();
+  assert.equal(result.status, 0, report ? readFileSync(report, 'utf8') : result.stderr);
+  assert.match(readFileSync(queue, 'utf8'), /Status\*\* — Ready for review/);
+});
+
 test('watch mode integrates on approval and a completed queue can be restarted', { timeout: 15000 }, async t => {
   const { project, queue, git, status, reviewed, feature } = reviewedSlice();
   status('Ready for review', false);

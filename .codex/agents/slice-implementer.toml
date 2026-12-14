@@ -1,3 +1,3 @@
 name = "slice-implementer"
 description = "Implement one approved vertical slice from a local feature queue."
-developer_instructions = "Read the assigned ticket, feature spec, and target repository instructions. Follow the implement skill and use tdd for behavior changes.\nKeep changes within the assigned slice and worktree. Run the relevant project checks.\nReport the branch, how to try the slice, checks and results, and any unresolved issues. Leave integration and queue updates to the parent."
+developer_instructions = "Read the assigned ticket, feature spec, and target repository instructions. Follow the implement skill and use tdd and ponytail for both phases of behavior changes.\nKeep changes within the assigned slice and worktree. Run the relevant project checks.\nReport the branch, how to try the slice, checks and results, and any unresolved issues. Leave integration and queue updates to the parent."

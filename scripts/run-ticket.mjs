@@ -107,6 +107,7 @@ async function checkProject(check, worktree, revision) {
 
 async function executeTicket(root, queue, ticket, check) {
   const spec = readFileSync(join(dirname(queue), 'spec.md'), 'utf8');
+  const ponytail = readFileSync(new URL('../.agents/skills/ponytail/SKILL.md', import.meta.url), 'utf8').trim();
   const base = git(root, 'rev-parse', 'HEAD');
   const feature = git(root, 'rev-parse', '--symbolic-full-name', 'HEAD');
   const folder = mkdtempSync(join(tmpdir(), 'homerepo-ticket-'));
@@ -139,8 +140,12 @@ async function executeTicket(root, queue, ticket, check) {
   let reviewedSlice;
   try {
     git(root, 'worktree', 'add', '-b', branch, worktree, base);
-    const implementation = await agent('workspace-write',
-      `Implement this slice in the current worktree. Follow repository rules and use TDD for behavior changes. Leave staging, commits and integration to the runner. Do not edit the planning queue. Report how to try the result and which checks you ran.\n\n${context}`);
+    const implementation = await agent('workspace-write', `Implement this slice in the current worktree. Follow the target repository's rules and use TDD with the Ponytail instructions below for behavior changes. Use the public test interface agreed in the ticket or spec. If an older ticket leaves it implicit, use the existing public interface that exposes the requested behavior.
+Leave staging, commits and integration to the runner. Do not edit the planning queue. Report how to try the result and which checks you ran, including the failing and passing test results for behavior changes.
+
+${ponytail}
+
+${context}`);
     notes.push('## Implementation', implementation);
     git(worktree, 'add', '--all');
     git(worktree, 'commit', '-m', `Implement ticket ${ticket.id}`);
